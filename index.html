@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار المعلومات العامة - معلم مساعد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241A3D;
+    --ink-2:#3A2A63;
+    --paper:#F8F6F2;
+    --gold:#C9971C;
+    --teal:#2E6E7D;
+    --plum:#7B3F61;
+    --coral:#D14B2A;
+    --line:rgba(36,26,61,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(201,151,28,0.12), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(123,63,97,0.20), transparent 45%),
+      var(--ink);
+    color:var(--paper);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 14px 90px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; margin-bottom:14px; text-align:center; flex-direction:column;}
+  .brand .eyebrow{ font-family:'Cairo',sans-serif; font-weight:700; letter-spacing:.5px; color:var(--gold); font-size:13px; text-transform:uppercase;}
+  .brand h1{ font-family:'Cairo',sans-serif; font-weight:900; font-size:26px; color:var(--paper);}
+  .brand p{ color:rgba(248,246,242,0.65); font-size:14px; margin-top:4px;}
+  .credit-line{ margin-top:10px; font-size:12.5px; color:rgba(248,246,242,0.55); display:flex; gap:6px; flex-wrap:wrap; justify-content:center;}
+  .credit-line b{ color:var(--gold); font-weight:700;}
+
+  .card{ width:100%; max-width:640px; background:var(--paper); color:var(--ink); border-radius:18px; box-shadow:0 20px 50px rgba(0,0,0,0.35); overflow:hidden; position:relative;}
+  .card::before{ content:""; position:absolute; inset:0 0 auto 0; height:6px; background:repeating-linear-gradient(90deg, var(--gold) 0 18px, var(--plum) 18px 36px);}
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:16px 20px 10px; gap:14px;}
+  .qcount{ font-family:'Cairo',sans-serif; font-weight:700; font-size:14px; color:var(--ink-2);}
+  .timer-wrap{ display:flex; align-items:center; gap:8px;}
+  .timer-ring{ position:relative; width:44px; height:44px;}
+  .timer-ring svg{ transform:rotate(-90deg); width:44px; height:44px;}
+  .timer-ring circle{ fill:none; stroke-width:5;}
+  .timer-bg{ stroke:var(--line);}
+  .timer-fg{ stroke:var(--teal); stroke-linecap:round; transition:stroke-dashoffset 1s linear, stroke 0.3s;}
+  .timer-num{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; color:var(--ink);}
+
+  .progress-track{ height:5px; background:var(--line); margin:0 20px;}
+  .progress-fill{ height:100%; background:linear-gradient(90deg,var(--teal),var(--gold)); width:0%; transition:width .3s;}
+
+  .qbody{ padding:22px 22px 8px;}
+  .topic-tag{ display:inline-block; font-family:'Cairo',sans-serif; font-size:11.5px; font-weight:700; color:var(--teal); background:rgba(46,110,125,0.10); border:1px solid rgba(46,110,125,0.25); padding:4px 10px; border-radius:100px; margin-bottom:12px;}
+  .qtext{ font-family:'Cairo',sans-serif; font-weight:700; font-size:17.5px; line-height:1.75; color:var(--ink);}
+
+  .options{ display:flex; flex-direction:column; gap:10px; padding:16px 22px 6px;}
+  .opt{ display:flex; align-items:center; gap:12px; border:1.5px solid var(--line); border-radius:12px; padding:13px 14px; cursor:pointer; text-align:right; background:#fff; transition:all .15s; font-size:15px; color:var(--ink-2);}
+  .opt:hover{ border-color:var(--teal);}
+  .opt .bubble{ width:26px; height:26px; min-width:26px; border-radius:50%; border:2px solid var(--ink-2); display:flex; align-items:center; justify-content:center; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700; color:var(--ink-2);}
+  .opt.correct{ border-color:var(--teal); background:rgba(46,110,125,0.10);}
+  .opt.correct .bubble{ background:var(--teal); border-color:var(--teal); color:#fff;}
+  .opt.wrong{ border-color:var(--coral); background:rgba(209,75,42,0.08);}
+  .opt.wrong .bubble{ background:var(--coral); border-color:var(--coral); color:#fff;}
+  .opt.disabled{ pointer-events:none;}
+
+  .explain-btn-row{ padding:4px 22px 0; }
+  .explain-btn{
+    display:flex; align-items:center; gap:6px; width:100%; justify-content:center;
+    background:#fff; border:1.5px dashed var(--gold); color:#8a6a0f;
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:13px;
+    padding:10px; border-radius:10px; cursor:pointer; margin-top:4px;
+  }
+  .explain-btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .explain-btn:hover:not(:disabled){ background:#FFF8E8; }
+
+  .explain-box{ margin:10px 22px 0; padding:14px 16px; border-radius:12px; background:rgba(201,151,28,0.12); border:1px solid rgba(201,151,28,0.35); display:none;}
+  .explain-box.show{ display:block; animation:fade .25s ease;}
+  @keyframes fade{ from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:translateY(0);} }
+  .explain-box .lbl{ font-family:'Cairo',sans-serif; font-weight:700; font-size:12.5px; color:#8a6a1f; margin-bottom:5px; display:flex; align-items:center; gap:6px;}
+  .explain-box p{ font-size:14px; line-height:1.75; color:var(--ink-2);}
+
+  .footer-actions{ display:flex; justify-content:space-between; align-items:center; padding:16px 22px 22px; gap:10px;}
+  .btn{ font-family:'Cairo',sans-serif; font-weight:700; font-size:14px; border:none; border-radius:10px; padding:12px 20px; cursor:pointer;}
+  .btn-primary{ background:var(--ink); color:var(--paper);}
+  .btn-primary:disabled{ opacity:.4; cursor:not-allowed;}
+  .score-live{ font-family:'Cairo',sans-serif; font-size:13px; color:var(--ink-2);}
+
+  .panel{ padding:34px 26px; text-align:center;}
+  .panel h2{ font-family:'Cairo',sans-serif; font-size:22px; margin-bottom:10px; color:var(--ink);}
+  .panel p{ color:var(--ink-2); line-height:1.8; font-size:14.5px; margin-bottom:20px;}
+  .stats{ display:flex; gap:12px; justify-content:center; margin:18px 0 24px; flex-wrap:wrap;}
+  .stat{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px; min-width:100px;}
+  .stat b{ display:block; font-family:'Cairo',sans-serif; font-size:24px; color:var(--ink);}
+  .stat span{ font-size:12px; color:var(--ink-2);}
+  .start-btn{ background:var(--teal); color:#fff; font-family:'Cairo',sans-serif; font-weight:700; border:none; padding:15px 34px; border-radius:100px; font-size:16px; cursor:pointer; box-shadow:0 10px 24px rgba(46,110,125,0.35);}
+  .panel-credit{ margin-top:22px; padding-top:18px; border-top:1px dashed var(--line); font-size:12.5px; color:var(--ink-2); line-height:1.9;}
+  .panel-credit b{ color:var(--teal);}
+
+  .wa-float{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; background:#1EBE5A; color:#fff; font-family:'Cairo',sans-serif; font-weight:700; padding:13px 22px; border-radius:100px; text-decoration:none; font-size:14.5px; box-shadow:0 12px 26px rgba(0,0,0,0.4); z-index:50;}
+  .wa-float svg{ width:20px; height:20px; fill:#fff;}
+
+  @media (max-width:480px){ .qtext{ font-size:16px;} .brand h1{ font-size:21px;} }
+</style>
+</head>
+<body>
+
+<div class="brand">
+  <div class="eyebrow">مسابقة معلم مساعد — جميع التخصصات</div>
+  <h1>اختبار المعلومات العامة</h1>
+  <p>المبادرات الرئاسية، الطرق والمحاور التنموية، الاستراتيجيات الوطنية، والمشروعات القومية — 50 سؤال · 30 ثانية لكل سؤال</p>
+  <div class="credit-line">إعداد: <b>مستر محمد سيد</b> — مقدم من صفحة <b>ببساطة</b></div>
+</div>
+
+<div class="card" id="card"></div>
+
+<a class="wa-float" id="waBtn" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-1 1.1-.2.2-.4.2-.6.1-.3-.1-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2.1 3.2 5 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.9.5 3.7 1.5 5.3L2 22l4.8-1.5C8.3 21.5 10.1 22 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18c-1.7 0-3.3-.5-4.7-1.3l-.3-.2-3.1.9.9-3-.2-.3C3.5 14.7 3 13.4 3 12c0-5 4-9 9-9s9 4 9 9-4 9-9 9z"/></svg>
+  <span>اشترك في معسكر التجهيز — واتساب</span>
+</a>
+
+<script>
+const WA_NUMBER = "201505191893";
+document.getElementById('waBtn').href = "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent("أريد الاشتراك في معسكر التجهيز لمسابقة معلم مساعد");
+
+// ================== QUESTION BANK (50 سؤال) ==================
+const QUESTIONS = [{"topic":"المبادرات الرئاسية","q":"ما الهدف من حملة (اتحضر للأخضر)؟","options":["حماية البيئة والتحول للأخضر عن طريق التشجير ونشر الوعي البيئي","مكافحة فيروس سي فقط","توفير وحدات سكنية للمواطنين","تنظيم حركة المرور في الطرق السريعة"],"correct":0,"explain":"حملة (اتحضر للأخضر) تهدف إلى حماية البيئة والتحول نحو الاقتصاد الأخضر عن طريق التشجير ونشر الوعي البيئي، وأُطلقت في الفترة (2019-2020) وتتكون من 6 مراحل."},{"topic":"المبادرات الرئاسية","q":"مبادرة (100 مليون صحة) مخصصة بشكل أساسي لمكافحة فيروس سي والكشف عن الأمراض المزمنة، وأُطلقت في عام:","options":["2014","2018","2020","2022"],"correct":1,"explain":"مبادرة (100 مليون صحة) أُطلقت عام 2018، وهدفها الرئيسي الكشف المبكر عن فيروس سي والأمراض المزمنة وغير السارية."},{"topic":"المبادرات الرئاسية","q":"ما هي مبادرة (الممر الأخضر) في مصر؟","options":["مبادرة لتوفير سكن اجتماعي فقط","استراتيجية شاملة لتحقيق التنمية المستدامة والتحول نحو الاقتصاد الأخضر وتقليل الانبعاثات الكربونية","مبادرة لمكافحة المخدرات فقط","مشروع لبناء طرق سريعة بين المحافظات"],"correct":1,"explain":"مبادرة (الممر الأخضر) استراتيجية شاملة تهدف لتحقيق التنمية المستدامة والتحول نحو الاقتصاد الأخضر، وتقليل الانبعاثات الكربونية، وتحسين جودة الهواء، وتعزيز التنوع البيولوجي، ولا تعتمد على دور الحكومة فقط."},{"topic":"المبادرات الرئاسية","q":"في أي عام أُطلقت مبادرة الإسكان الاجتماعي؟","options":["2012","2014","2016","2018"],"correct":1,"explain":"أُطلقت مبادرة الإسكان الاجتماعي في عام 2014، وهي من المبادرات التي تستهدف توفير وحدات سكنية ملائمة لمحدودي الدخل."},{"topic":"المبادرات الرئاسية","q":"أي الجهات التالية هي المسؤولة عن مبادرة (100 مليون شجرة مثمرة) التي انطلقت عام 2022؟","options":["وزارة الصحة","وزارة البيئة","وزارة التضامن الاجتماعي","وزارة العدل"],"correct":1,"explain":"مبادرة (100 مليون شجرة مثمرة) مبادرة رئاسية أطلقتها وزارة البيئة عام 2022."},{"topic":"المبادرات الرئاسية","q":"ما الهدف الأساسي من مبادرة (حياة كريمة)؟","options":["التخفيف عن كاهل المواطنين بالمجتمعات الأكثر احتياجًا في الريف والمناطق العشوائية في الحضر","مكافحة الفساد الإداري فقط","تطوير الطرق والكباري","دعم الصناعات البتروكيماوية"],"correct":0,"explain":"مبادرة (حياة كريمة) تهدف للتخفيف عن كاهل المواطنين في المجتمعات الأكثر احتياجًا سواء في الريف أو المناطق العشوائية بالحضر، وأُطلقت عام 2019."},{"topic":"المبادرات الرئاسية","q":"هل يحق للمواطن المستفيد من السكن الاجتماعي امتلاك أكثر من وحدة سكنية أو قطعة أرض؟","options":["نعم، يحق له امتلاك أكثر من وحدة دون قيود","لا، لا يحق له ذلك؛ يحق له قطعة واحدة فقط","يحق له امتلاك وحدتين فقط بالضبط","الأمر متروك لتقدير المحافظ"],"correct":1,"explain":"لا يحق للمواطن المستفيد من السكن الاجتماعي امتلاك أكثر من وحدة سكنية أو قطعة أرض؛ إذ يحق له الحصول على قطعة واحدة فقط."},{"topic":"المبادرات الرئاسية","q":"ما هي مبادرة (2 كفاية) والجهة التي أطلقتها؟","options":["مشروع أطلقته وزارة الصحة للتوعية بالتطعيمات","مشروع أطلقته وزارة التضامن الاجتماعي عام 2018 للحد من الزيادة السكانية عبر تنظيم الأسرة","مشروع أطلقته وزارة التعليم لتطوير المناهج","مشروع أطلقته وزارة الإسكان لبناء وحدات سكنية"],"correct":1,"explain":"مبادرة (2 كفاية) مشروع أطلقته وزارة التضامن الاجتماعي عام 2018، بهدف الحد من الزيادة السكانية من خلال التوعية بضرورة تنظيم الأسرة."},{"topic":"المبادرات الرئاسية","q":"متى تم إطلاق مبادرة (سكن لكل المصريين)؟","options":["عام 2018","عام 2019","عام 2020","عام 2021"],"correct":2,"explain":"مبادرة (سكن لكل المصريين) أُطلقت في عام 2020 لتوفير مسكن ملائم للمواطنين."},{"topic":"المبادرات الرئاسية","q":"ما الفئات التي تستهدفها مبادرة (فرصة للتمكين الاقتصادي) التي أُطلقت عام 2020؟","options":["كبار السن فوق 65 عامًا فقط","الأسر محدودة الدخل، والشباب، والسيدات ذوي الهمم في الفئة العمرية (15-55)","الطلاب الجامعيين فقط","العاملين في القطاع الحكومي فقط"],"correct":1,"explain":"مبادرة (فرصة للتمكين الاقتصادي) تستهدف الأسر محدودة الدخل، والشباب، والسيدات ذوي الهمم في الفئة العمرية (15-55) من المرفوضين من (تكافل وكرامة) أو مستفيديها الراغبين في العمل."},{"topic":"الطرق والمحاور التنموية","q":"أين يقع محور عدلي منصور؟","options":["أسيوط","بني سويف","سوهاج","قنا"],"correct":1,"explain":"يقع محور عدلي منصور في محافظة بني سويف، وتم افتتاحه عام 2021، ويربط الطريق الصحراوي الشرقي بالطريق الصحراوي الغربي."},{"topic":"الطرق والمحاور التنموية","q":"مدينة طما التي افتُتح فيها محور طما التنموي عام 2023 تقع في محافظة:","options":["سوهاج","قنا","أسيوط","بني سويف"],"correct":0,"explain":"تقع مدينة طما في محافظة سوهاج، وتم افتتاح محور طما التنموي فيها عام 2023."},{"topic":"الطرق والمحاور التنموية","q":"متى تم افتتاح محور المراغة - ساقلتة؟","options":["عام 2020","عام 2022","عام 2024","عام 2025"],"correct":2,"explain":"تم افتتاح محور المراغة - ساقلتة في عام 2024."},{"topic":"الطرق والمحاور التنموية","q":"متى تم افتتاح المرحلة الأولى رسميًا من مشروع (الأتوبيس الترددي على الطريق الدائري) أمام الجمهور؟","options":["يوم الأحد 1 يونيو 2025","يوم الأحد 1 يناير 2024","يوم الاثنين 1 يوليو 2023","لم يُفتتح بعد"],"correct":0,"explain":"مشروع الأتوبيس الترددي على الطريق الدائري هو مشروع للنقل السريع، وتم افتتاح مرحلته الأولى أمام الجمهور يوم الأحد 1 يونيو 2025."},{"topic":"الطرق والمحاور التنموية","q":"كوبري النصر العائم يربط بين مدينتين، ويقع فوق مياه المجرى الملاحي لقناة السويس. ما هما هاتان المدينتان؟","options":["بورسعيد وبورفؤاد","الإسماعيلية والسويس","دمياط ورأس البر","العريش ورفح"],"correct":0,"explain":"كوبري النصر العائم يقع فوق مياه المجرى الملاحي لقناة السويس، ويربط بين مدينتي بورسعيد وبورفؤاد، وهو أول كوبري ربط بين ضفتي القناة."},{"topic":"الطرق والمحاور التنموية","q":"أين يقع كوبري الشهيد أحمد المنسي؟","options":["محافظة بورسعيد","محافظة الإسماعيلية","محافظة السويس","محافظة دمياط"],"correct":1,"explain":"يقع كوبري الشهيد أحمد المنسي في محافظة الإسماعيلية."},{"topic":"الطرق والمحاور التنموية","q":"محور محمد سيد طنطاوي يربط غرب النيل بشرق النيل بين محافظتين. ما هما؟","options":["قنا وسوهاج","أسيوط والمنيا","بني سويف والفيوم","الأقصر وأسوان"],"correct":0,"explain":"يربط محور محمد سيد طنطاوي غرب النيل بشرق النيل بين محافظتي قنا وسوهاج."},{"topic":"الطرق والمحاور التنموية","q":"محور جمال حمدان (المعروف سابقًا باسم محور المراغة) يقع في مدينة المراغة بأي محافظة، وفي أي عام افتُتح؟","options":["محافظة سوهاج، عام 2024","محافظة قنا، عام 2022","محافظة أسيوط، عام 2020","محافظة المنيا، عام 2018"],"correct":0,"explain":"محور جمال حمدان (محور المراغة سابقًا) يقع في مدينة المراغة بمحافظة سوهاج، ويربط غرب النيل بشرق النيل، وتم افتتاحه عام 2024."},{"topic":"الطرق والمحاور التنموية","q":"متى تم افتتاح محور المشير طنطاوي، وهل يربط بين غرب النيل وشرق النيل؟","options":["عام 2012، نعم يربط بينهما","عام 2015، لا يربط بينهما","عام 2018، نعم يربط بينهما","عام 2020، لا يربط بينهما"],"correct":0,"explain":"تم افتتاح محور المشير طنطاوي عام 2012، وهو يربط بالفعل بين غرب النيل وشرق النيل."},{"topic":"الطرق والمحاور التنموية","q":"متى تم افتتاح محور المحمودية بالإسكندرية؟","options":["عام 2018","عام 2020","عام 2022","عام 2024"],"correct":1,"explain":"تم افتتاح محور المحمودية بمحافظة الإسكندرية عام 2020."},{"topic":"الاستراتيجيات الوطنية","q":"ما هي (رؤية مصر 2030)؟","options":["خطة قصيرة المدى لمدة عام واحد فقط","الخطة الاستراتيجية طويلة المدى للدولة لتحقيق مبادئ وأهداف التنمية المستدامة في كل المجالات","مشروع لبناء طرق جديدة فقط","برنامج لتطوير الجامعات الحكومية فقط"],"correct":1,"explain":"رؤية مصر 2030 هي الخطة الاستراتيجية طويلة المدى للدولة، وتهدف لتحقيق مبادئ وأهداف التنمية المستدامة في جميع المجالات، ولا تنتهي عام 2026 كما يظن البعض خطأً، بل تمتد حتى عام 2030."},{"topic":"الاستراتيجيات الوطنية","q":"متى أطلقت مصر (الاستراتيجية الوطنية لتغير المناخ 2050)؟","options":["عام 2018","عام 2020","عام 2022","عام 2024"],"correct":2,"explain":"أطلقت مصر الاستراتيجية الوطنية لتغير المناخ 2050 في عام 2022."},{"topic":"الاستراتيجيات الوطنية","q":"ما هي مدة الاستراتيجية الوطنية للملكية الفكرية، ومتى بدأت؟","options":["3 سنوات، بدأت 2020","5 سنوات، بدأت 2022 وتستمر حتى 2027","10 سنوات، بدأت 2019","سنة واحدة فقط، بدأت 2023"],"correct":1,"explain":"مدة الاستراتيجية الوطنية للملكية الفكرية 5 سنوات، بدأت عام 2022 وتستمر حتى عام 2027."},{"topic":"الاستراتيجيات الوطنية","q":"من هو المسؤول الذي أطلق الاستراتيجية الوطنية للملكية الفكرية عام 2022؟","options":["رئيس الجمهورية عبد الفتاح السيسي","رئيس الوزراء الدكتور مصطفى مدبولي","وزير التجارة والصناعة","وزير الاتصالات وتكنولوجيا المعلومات"],"correct":1,"explain":"أطلق رئيس الوزراء الدكتور مصطفى مدبولي الاستراتيجية الوطنية للملكية الفكرية عام 2022."},{"topic":"الاستراتيجيات الوطنية","q":"ما هي مدة (الاستراتيجية الوطنية للصحة الرقمية)؟","options":["تمتد من 2020 إلى 2024","تمتد من 2025 إلى 2029","تمتد من 2018 إلى 2022","تمتد من 2022 إلى 2026"],"correct":1,"explain":"الاستراتيجية الوطنية للصحة الرقمية استراتيجية لتعزيز التحول الرقمي في قطاع الصحة، وتمتد من عام 2025 حتى عام 2029."},{"topic":"الاستراتيجيات الوطنية","q":"متى تم إطلاق الاستراتيجية الوطنية لمكافحة ومنع الهجرة غير الشرعية؟","options":["عام 2014","عام 2016","عام 2019","عام 2021"],"correct":1,"explain":"تم إطلاق الاستراتيجية الوطنية لمكافحة ومنع الهجرة غير الشرعية عام 2016."},{"topic":"الاستراتيجيات الوطنية","q":"في أي عام انطلقت الاستراتيجية الوطنية لمكافحة الفساد والتطرف؟","options":["عام 2014","عام 2016","عام 2017","عام 2019"],"correct":0,"explain":"انطلقت الاستراتيجية الوطنية لمكافحة الفساد والتطرف عام 2014، وليس عام 2017 كما قد يظن البعض خطأً."},{"topic":"الاستراتيجيات الوطنية","q":"ما هي أهم محاور وأهداف الاستراتيجية الوطنية للملكية الفكرية؟","options":["تعزيز الابتكار، والربط بين البحث العلمي والاقتصاد، وحماية المبدعين، وجذب الاستثمار","بناء الطرق والكباري فقط","التوسع في الزراعة الصحراوية فقط","زيادة عدد المدارس الحكومية فقط"],"correct":0,"explain":"من أهم محاور الاستراتيجية الوطنية للملكية الفكرية: تعزيز الابتكار، والربط بين البحث العلمي والاقتصاد، وحماية المبدعين، وجذب الاستثمار، وتحقيق الأهداف الوطنية."},{"topic":"الاستراتيجيات الوطنية","q":"في أي عام تم إطلاق (إستراتيجية الإسكان في مصر)؟","options":["عام 2018","عام 2020","عام 2022","عام 2024"],"correct":1,"explain":"تم إطلاق إستراتيجية الإسكان في مصر عام 2020."},{"topic":"الاستراتيجيات الوطنية","q":"ما هو تعريف (التنمية المستدامة) المعتمد في المنهج؟","options":["استثمار الموارد لتلبية احتياجات السكان دون الإضرار بحقوق الأجيال القادمة","استخراج أكبر كمية من الموارد الطبيعية دون قيود","الاعتماد الكلي على الاستيراد من الخارج","التوسع العمراني في جميع الاتجاهات دون تخطيط"],"correct":0,"explain":"التنمية المستدامة تعني استثمار الموارد لتلبية احتياجات السكان الحالية دون الإضرار بحقوق وقدرة الأجيال القادمة على تلبية احتياجاتها الخاصة."},{"topic":"المشروعات القومية والمصانع","q":"ما هو مشروع (تبطين الترع)، ومتى انطلق؟","options":["مشروع انطلق عام 2020 للحفاظ على المياه وعدم هدرها","مشروع لبناء سدود جديدة على النيل عام 2018","مشروع لتحلية مياه البحر عام 2022","مشروع لزراعة الأراضي الصحراوية فقط"],"correct":0,"explain":"مشروع تبطين الترع انطلق عام 2020، وتكمن أهميته في الحفاظ على المياه وعدم هدرها أثناء الري."},{"topic":"المشروعات القومية والمصانع","q":"ما هو المشروع القومي الذي افتُتح عام 2015 لزيادة طاقة الملاحة في قناة السويس؟","options":["قناة السويس الجديدة","ميناء العين السخنة","جسر السلام","نفق الشهيد أحمد حمدي"],"correct":0,"explain":"قناة السويس الجديدة مشروع قومي افتُتح عام 2015 بهدف زيادة طاقة الملاحة في قناة السويس وتقليل زمن عبور السفن."},{"topic":"المشروعات القومية والمصانع","q":"أين تقع محطة بنبان للطاقة الشمسية، وما أهميتها؟","options":["في أسوان، وتُعد أحد أكبر تجمعات محطات الطاقة الشمسية في أفريقيا والشرق الأوسط","في الجيزة، وهي أصغر محطة طاقة شمسية في مصر","في القاهرة، وتُستخدم للأغراض البحثية فقط","في الإسكندرية، وتعمل بالطاقة النووية"],"correct":0,"explain":"تقع محطة (مجمع بنبان للطاقة الشمسية) في محافظة أسوان، وتُعد أحد أكبر تجمعات محطات الطاقة الشمسية في أفريقيا والشرق الأوسط، وتم افتتاحها عام 2019."},{"topic":"المشروعات القومية والمصانع","q":"متى تم افتتاح المدينة الصناعية (سايلو فودز)، وأين تقع؟","options":["عام 2021 بمدينة السادات بمحافظة المنوفية","عام 2019 بمحافظة الغربية","عام 2023 بمحافظة الشرقية","عام 2017 بمحافظة البحيرة"],"correct":0,"explain":"تم افتتاح المدينة الصناعية (سايلو فودز) عام 2021 في مدينة السادات بمحافظة المنوفية."},{"topic":"المشروعات القومية والمصانع","q":"مصنع الرمال السوداء الذي افتُتح عام 2022 يقع في مدينة البرلس بمحافظة:","options":["كفر الشيخ","دمياط","الإسكندرية","بورسعيد"],"correct":0,"explain":"يقع مصنع الرمال السوداء في مدينة البرلس بمحافظة كفر الشيخ، وتم افتتاحه عام 2022، والرمال السوداء توجد على ساحل البحر الأبيض المتوسط."},{"topic":"المشروعات القومية والمصانع","q":"متى تم افتتاح أول مصنع لإنتاج الهيدروجين الأخضر في مصر، وماذا ينتج تحديدًا؟","options":["عام 2022، لإنتاج الأمونيا الخضراء","عام 2019، لإنتاج الأسمدة الكيماوية","عام 2024، لإنتاج الوقود الحيوي فقط","عام 2020، لإنتاج الغاز الطبيعي المسال"],"correct":0,"explain":"تم افتتاح أول مصنع لإنتاج الهيدروجين الأخضر في مصر عام 2022، وهو مخصص لإنتاج الأمونيا الخضراء."},{"topic":"المشروعات القومية والمصانع","q":"أين يقع مجمع صوامع بني سالمة، وأين تقع صوامع طهطا؟","options":["مجمع بني سالمة بالجيزة، وصوامع طهطا بسوهاج","مجمع بني سالمة بالمنوفية، وصوامع طهطا بأسيوط","مجمع بني سالمة بالفيوم، وصوامع طهطا بقنا","كلاهما في نفس المحافظة (البحيرة)"],"correct":0,"explain":"يقع مجمع صوامع بني سالمة بمحافظة الجيزة، بينما تقع صوامع طهطا بمحافظة سوهاج."},{"topic":"المشروعات القومية والمصانع","q":"متى تأسس صندوق (تحيا مصر) بقرار رئاسي؟","options":["عام 2012","عام 2014","عام 2016","عام 2018"],"correct":1,"explain":"تأسس صندوق (تحيا مصر) بقرار رئاسي عام 2014."},{"topic":"المشروعات القومية والمصانع","q":"ما اسم المشروع القومي الذي يهدف لزيادة الرقعة الزراعية في غرب المنيا؟","options":["مشروع المليون ونصف فدان","مشروع توشكى","مشروع الدلتا الجديدة","مشروع استصلاح سيناء"],"correct":0,"explain":"مشروع المليون ونصف فدان هو المشروع القومي الذي يهدف لزيادة الرقعة الزراعية في مناطق عدة منها غرب المنيا."},{"topic":"المشروعات القومية والمصانع","q":"ما هو مشروع بركة غليون، ومتى تم افتتاحه؟","options":["مشروع قومي لتطوير الثروة السمكية والاستزراع السمكي بكفر الشيخ، افتتح عام 2017","مشروع لتحلية مياه البحر بدمياط، افتتح عام 2020","مشروع لإنتاج الطاقة الشمسية بأسوان، افتتح عام 2019","مشروع لبناء ميناء بحري جديد، افتتح عام 2015"],"correct":0,"explain":"مشروع بركة غليون مشروع قومي عملاق لتطوير الثروة السمكية والاستزراع السمكي بمحافظة كفر الشيخ، وتم افتتاحه عام 2017."},{"topic":"محاور تنموية وإدارية","q":"في أي محافظة تقع العاصمة الإدارية الجديدة؟","options":["محافظة القاهرة (شرق القاهرة)","محافظة القليوبية","محافظة الشرقية","محافظة الإسماعيلية"],"correct":0,"explain":"تقع العاصمة الإدارية الجديدة في محافظة القاهرة، تحديدًا في الجزء الشرقي منها."},{"topic":"محاور تنموية وإدارية","q":"أين يقع مجمع المعرفة الدولي للذكاء الاصطناعي؟","options":["في مدينة المعرفة بالعاصمة الإدارية الجديدة","في مدينة القاهرة الجديدة","في محافظة الإسكندرية","في مدينة العلمين الجديدة"],"correct":0,"explain":"يقع مجمع المعرفة الدولي للذكاء الاصطناعي في مدينة المعرفة بالعاصمة الإدارية الجديدة."},{"topic":"محاور تنموية وإدارية","q":"ما هي أبرز مشروعات التطوير العقاري والعشوائيات في القاهرة؟","options":["مثلث ماسبيرو وحي الأسمرات بالمقطم","مدينة نصر وحي المعادي","التجمع الخامس فقط","مدينة العبور فقط"],"correct":0,"explain":"من أبرز مشروعات تطوير العشوائيات في القاهرة: مشروع تطوير (مثلث ماسبيرو)، وحي الأسمرات بمنطقة المقطم."},{"topic":"محاور تنموية وإدارية","q":"في أي محافظة تم تطبيق منظومة التأمين الصحي الشامل لأول مرة، وفي أي عام؟","options":["محافظة بورسعيد، بدءًا من عام 2018","محافظة الأقصر، بدءًا من عام 2020","محافظة الفيوم، بدءًا من عام 2016","محافظة أسوان، بدءًا من عام 2019"],"correct":0,"explain":"تم تطبيق منظومة التأمين الصحي الشامل لأول مرة في محافظة بورسعيد بدءًا من عام 2018، كأول محافظة تُطبق هذا النظام."},{"topic":"محاور تنموية وإدارية","q":"ما هو دور (المجلس القومي للمدفوعات)، ومتى تم إنشاؤه؟","options":["يعمل على تحقيق الشمول المالي ودمج أكبر عدد من المواطنين في النظام المصرفي، تأسس عام 2017","يشرف على أسعار صرف العملات فقط، تأسس عام 2010","يتابع الميزانية العامة للدولة، تأسس عام 2005","يراقب أسعار السلع الغذائية فقط، تأسس عام 2015"],"correct":0,"explain":"المجلس القومي للمدفوعات يعمل على تحقيق الشمول المالي ودمج أكبر عدد من المواطنين في النظام المصرفي والقطاع الرسمي، وتأسس عام 2017."},{"topic":"محاور تنموية وإدارية","q":"بموجب أي قانون تم منع الهجرة غير الشرعية وتشديد عقوباتها في مصر؟","options":["القانون رقم 82 لسنة 2016 وتعديلاته اللاحقة لعام 2022","القانون رقم 94 لسنة 2015","القانون رقم 54 لسنة 1964","القانون رقم 207 لسنة 2017"],"correct":0,"explain":"تم منع الهجرة غير الشرعية وتشديد عقوباتها بموجب القانون رقم 82 لسنة 2016 وتعديلاته اللاحقة لعام 2022."},{"topic":"محاور تنموية وإدارية","q":"متى تأسست (هيئة الرقابة الإدارية)، وما دورها؟","options":["تأسست بالقانون رقم 54 لسنة 1964، وهي هيئة رقابية مستقلة تتبع رئيس الجمهورية لمنع الفساد ومكافحته","تأسست عام 2017 كجهة تابعة لوزارة العدل","تأسست عام 2000 لمراقبة أسعار السوق فقط","تأسست عام 1980 لمتابعة قطاع التعليم فقط"],"correct":0,"explain":"تأسست هيئة الرقابة الإدارية بموجب القانون رقم 54 لسنة 1964، وهي هيئة رقابية مستقلة تتبع رئيس الجمهورية، وتهدف لمنع الفساد ومكافحته بكافة صوره."},{"topic":"محاور تنموية وإدارية","q":"كم تبلغ المساحة الإجمالية للمتحف المصري الكبير (أكبر مشروع ثقافي أثري في العالم)؟","options":["حوالي 500 ألف متر مربع (ما يعادل 117 فدانًا)","حوالي 100 ألف متر مربع فقط","حوالي مليون متر مربع","حوالي 250 ألف متر مربع"],"correct":0,"explain":"تبلغ المساحة الإجمالية للمتحف المصري الكبير حوالي 500 ألف متر مربع، ما يعادل تقريبًا 117 فدانًا، وهو يُعد أكبر مشروع ثقافي أثري في العالم."},{"topic":"محاور تنموية وإدارية","q":"ما هي أهم شهادة استدامة وبيئة حصل عليها المتحف المصري الكبير؟","options":["شهادة Advanced EDGE لتميزه في توفير الطاقة، كأول متحف أخضر في أفريقيا والشرق الأوسط","شهادة الأيزو 9001 للجودة فقط","جائزة اليونسكو للتراث العالمي فقط","لم يحصل على أي شهادة بيئية حتى الآن"],"correct":0,"explain":"حصل المتحف المصري الكبير على شهادة Advanced EDGE، تقديرًا لتميزه في توفير الطاقة وترشيد الاستهلاك واستخدام تقنيات البناء المستدام، ليكون بذلك أول متحف أخضر في أفريقيا والشرق الأوسط."},{"topic":"محاور تنموية وإدارية","q":"أين تقع (المنطقة اللوجستية الجديدة) التي تهدف لزيادة حركة التجارة؟","options":["المنطقة اللوجستية بدمياط","المنطقة اللوجستية بالإسكندرية","المنطقة اللوجستية ببورسعيد","المنطقة اللوجستية بالسويس"],"correct":0,"explain":"تقع المنطقة اللوجستية الجديدة التي تهدف لزيادة حركة التجارة في محافظة دمياط."}];
+
+// ================== QUIZ LOGIC ==================
+const TIME_PER_Q = 30;
+let current = 0, score = 0, timer = null, timeLeft = TIME_PER_Q, answered = false;
+const RADIUS = 18, CIRC = 2*Math.PI*RADIUS;
+
+function renderStart(){
+  document.getElementById('card').innerHTML = `
+    <div class="panel">
+      <div class="topic-tag">جميع التخصصات</div>
+      <h2>اختبار محاكاة إلكتروني</h2>
+      <p>50 سؤال في المعلومات العامة (المبادرات، الطرق والمحاور، الاستراتيجيات الوطنية، المشروعات القومية) لمسابقة معلم مساعد لجميع التخصصات.<br>
+      لكل سؤال 30 ثانية، وبعد الإجابة يظهر التصحيح الفوري، ويمكنك الضغط على زر (عرض الشرح) لمعرفة تفصيل القاعدة.</p>
+      <div class="stats">
+        <div class="stat"><b>${QUESTIONS.length}</b><span>سؤال</span></div>
+        <div class="stat"><b>30s</b><span>لكل سؤال</span></div>
+        <div class="stat"><b>~${Math.round(QUESTIONS.length*30/60)}</b><span>دقيقة تقريبًا</span></div>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">ابدأ الاختبار</button>
+      <div class="panel-credit">
+        إعداد: <b>مستر محمد سيد</b><br>
+        مقدم من صفحة <b>ببساطة</b>
+      </div>
+    </div>`;
+}
+
+function startQuiz(){ current = 0; score = 0; renderQuestion(); }
+
+function renderQuestion(){
+  answered = false;
+  timeLeft = TIME_PER_Q;
+  const item = QUESTIONS[current];
+  const card = document.getElementById('card');
+  card.innerHTML = `
+    <div class="topbar">
+      <div class="qcount">السؤال ${current+1} من ${QUESTIONS.length}</div>
+      <div class="timer-wrap">
+        <div class="timer-ring">
+          <svg><circle class="timer-bg" cx="22" cy="22" r="${RADIUS}"></circle>
+          <circle class="timer-fg" id="timerFg" cx="22" cy="22" r="${RADIUS}" stroke-dasharray="${CIRC}" stroke-dashoffset="0"></circle></svg>
+          <div class="timer-num" id="timerNum">30</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    <div class="qbody">
+      <span class="topic-tag">${item.topic}</span>
+      <div class="qtext">${item.q}</div>
+    </div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="explain-btn-row">
+      <button class="explain-btn" id="explainBtn" disabled onclick="toggleExplain()">📖 عرض الشرح</button>
+    </div>
+    <div class="explain-box" id="explainBox">
+      <div class="lbl">💡 الشرح</div>
+      <p id="explainText"></p>
+    </div>
+    <div class="footer-actions">
+      <span class="score-live">النتيجة الحالية: ${score} / ${current}</span>
+      <button class="btn btn-primary" id="nextBtn" disabled onclick="nextQuestion()">
+        ${current === QUESTIONS.length-1 ? 'إنهاء الاختبار' : 'السؤال التالي'}
+      </button>
+    </div>`;
+
+  document.getElementById('progFill').style.width = ((current)/QUESTIONS.length*100)+'%';
+
+  const wrap = document.getElementById('optionsWrap');
+  const letters = ['أ','ب','ج','د'];
+  item.options.forEach((opt, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.innerHTML = `<span class="bubble">${letters[idx]}</span><span>${opt}</span>`;
+    div.onclick = ()=>selectAnswer(idx);
+    wrap.appendChild(div);
+  });
+
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timer);
+  updateTimerUI();
+  timer = setInterval(()=>{
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft <= 0){ clearInterval(timer); if(!answered) selectAnswer(-1); }
+  },1000);
+}
+
+function updateTimerUI(){
+  const fg = document.getElementById('timerFg');
+  const num = document.getElementById('timerNum');
+  if(!fg) return;
+  const pct = timeLeft/TIME_PER_Q;
+  fg.style.strokeDashoffset = CIRC*(1-pct);
+  num.textContent = timeLeft;
+  fg.style.stroke = timeLeft <= 10 ? 'var(--coral)' : 'var(--teal)';
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered = true;
+  clearInterval(timer);
+  const item = QUESTIONS[current];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach((el,i)=>{
+    el.classList.add('disabled');
+    if(i === item.correct) el.classList.add('correct');
+    else if(i === idx) el.classList.add('wrong');
+  });
+  if(idx === item.correct) score++;
+  document.querySelector('.score-live').textContent = `النتيجة الحالية: ${score} / ${current+1}`;
+
+  document.getElementById('explainText').textContent = item.explain;
+  document.getElementById('explainBtn').disabled = false;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function toggleExplain(){
+  document.getElementById('explainBox').classList.toggle('show');
+}
+
+function nextQuestion(){
+  if(current === QUESTIONS.length-1){ renderResult(); }
+  else { current++; renderQuestion(); }
+}
+
+function renderResult(){
+  clearInterval(timer);
+  const pct = Math.round((score/QUESTIONS.length)*100);
+  let msg = "استمر في المذاكرة، عندك وقت تتحسن فيه.";
+  if(pct >= 85) msg = "مستوى ممتاز! استمر على نفس الأداء.";
+  else if(pct >= 65) msg = "مستوى جيد جدًا، راجع نقاط ضعفك وكمّل.";
+  else if(pct >= 45) msg = "مستوى متوسط، محتاج مراجعة مركزة لمحور المعلومات العامة.";
+
+  document.getElementById('card').innerHTML = `
+    <div class="panel">
+      <div class="topic-tag">النتيجة النهائية</div>
+      <h2>انتهى الاختبار</h2>
+      <p>${msg}</p>
+      <div class="stats">
+        <div class="stat"><b>${score}</b><span>إجابة صحيحة</span></div>
+        <div class="stat"><b>${QUESTIONS.length-score}</b><span>إجابة خطأ</span></div>
+        <div class="stat"><b>${pct}%</b><span>النسبة المئوية</span></div>
+      </div>
+      <button class="start-btn" onclick="renderStart()">إعادة الاختبار</button>
+      <div class="panel-credit">
+        إعداد: <b>مستر محمد سيد</b><br>
+        مقدم من صفحة <b>ببساطة</b>
+      </div>
+    </div>`;
+}
+
+renderStart();
+</script>
+</body>
+</html>
